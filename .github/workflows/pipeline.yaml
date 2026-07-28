@@ -1,0 +1,70 @@
+name: DevSecOps CI Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  devsecops-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 0. Récupération du code source
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      
+      # 1. SAST - Static Application Security Testing (Semgrep)
+    
+      - name: 1. SAST - Semgrep Code Scan
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: p/default
+       
+
+  
+      # 2. SCA - Software Composition Analysis (Trivy FS)
+
+      - name: 2. SCA - Trivy Dependency Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+
+
+      # Connexion au Registry (Docker Hub)
+  
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Build de l'image Docker
+      - name: Build Docker Image
+        run: |
+          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/juice-shop:latest .
+
+      
+      # 3. Container Security - Scan d'Image (Trivy Image)
+  
+      - name: 3. Trivy Docker Image Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: '${{ secrets.DOCKERHUB_USERNAME }}/juice-shop:latest'
+          format: 'table'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+
+      
+      # 4. Push de l'image vers le Registry
+    
+      - name: 4. Push Image to Docker Registry
+        run: |
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/juice-shop:latest
