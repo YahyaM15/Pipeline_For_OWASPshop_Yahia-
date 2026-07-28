@@ -18,8 +18,8 @@ WORKDIR /app
 COPY --chown=node:node package*.json ./
 #parceque le package.json appartient au root 
 
-RUN npm install --omit=dev && npm cache clean --force 
-#cette option nous permet d'eviter d'importer touts les nodes modules mais seulement ceux primordials pour le fonctionnement de l app + clean le cache npm
+# Remplacer la ligne 21 par ceci :
+RUN npm install --legacy-peer-deps
 
 COPY --chown=node:node --from=builder /app/dist ./dist
 #on copie seulement le projet compile et on change les owner car dans le BUILDER  le user est root ,
