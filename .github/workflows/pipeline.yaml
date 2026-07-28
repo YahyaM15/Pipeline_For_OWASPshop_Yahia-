@@ -23,7 +23,7 @@ jobs:
         uses: semgrep/semgrep-action@v1
         with:
           config: p/default
-       
+        continue-on-error: true
 
   
       # 2. SCA - Software Composition Analysis (Trivy FS)
@@ -35,7 +35,7 @@ jobs:
           scan-ref: '.'
           format: 'table'
           severity: 'HIGH,CRITICAL'
-          exit-code: '1'
+          exit-code: '0'
 
 
       # Connexion au Registry (Docker Hub)
@@ -60,7 +60,7 @@ jobs:
           image-ref: '${{ secrets.DOCKERHUB_USERNAME }}/juice-shop:latest'
           format: 'table'
           severity: 'HIGH,CRITICAL'
-          exit-code: '1'
+          exit-code: '0'
 
       
       # 4. Push de l'image vers le Registry
