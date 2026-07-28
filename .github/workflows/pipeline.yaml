@@ -50,6 +50,7 @@ jobs:
       - name: Build Docker Image
         run: |
           docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/juice-shop:latest .
+          exit-code: '0'
 
       
       # 3. Container Security - Scan d'Image (Trivy Image)
@@ -68,3 +69,4 @@ jobs:
       - name: 4. Push Image to Docker Registry
         run: |
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/juice-shop:latest
+          exit-code: '0'
