@@ -2,7 +2,7 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY app/package*.json ./
+COPY app/ .
 
 RUN npm install --legacy-peer-deps
 #dépendances de dev, outils de compilation, tests
