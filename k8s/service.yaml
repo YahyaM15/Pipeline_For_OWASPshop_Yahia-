@@ -1,0 +1,20 @@
+
+
+#juste la metadata et preciser le type de service 
+apiVersion: v1
+kind: Service
+metadata:
+  name: juice-shop-service
+  labels:
+    app: juice-shop
+
+#vu qu on est en local le type de service NodePort permet d ouvrir le port physique direct , puis on determine chaque port 
+spec:
+  type: NodePort
+  selector:
+    app: juice-shop
+  ports:
+    - name: http
+      port: 3000   #le port du service dans le cluster ,celui determine dans Dockerfile 
+      targetPort: 3000 # le port reel que ecouterais l application dans le conteneur 
+      nodePort: 30080 # le port ouvert sur la machine virtuel MiniKube

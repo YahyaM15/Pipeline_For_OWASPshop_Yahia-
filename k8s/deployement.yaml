@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: juice-shop-deployment
+  labels:
+    app: juice-shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: juice-shop
+  template:
+    metadata:
+      labels:
+        app: juice-shop
+    spec:
+      containers:
+        - name: juice-shop
+          image: yahiam/juice-shop:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+          # 1. On monte le volume sur le dossier qui posait problème
+          volumeMounts:
+            - name: logs-volume
+              mountPath: /app/logs
+      # 2. On définit un volume temporaire écritable par Kubernetes
+      volumes:
+        - name: logs-volume
+          emptyDir: {}

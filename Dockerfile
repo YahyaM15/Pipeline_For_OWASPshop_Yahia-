@@ -1,4 +1,4 @@
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ RUN npm install --legacy-peer-deps
 RUN npm run build 
 #on compile le code en JS
 
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
  
 COPY --chown=node:node app/package*.json ./
@@ -21,6 +21,9 @@ RUN npm install --ignore-scripts --legacy-peer-deps
 
 COPY --chown=node:node --from=builder /app ./
 #on copie seulement le projet compile et on change les owner car dans le BUILDER  le user est root ,
+
+# Nécessaire pour éviter les erreurs d'écriture (SQLite / logs / uploads) sous l'utilisateur non-root
+RUN mkdir -p /app/logs /app/data /app/uploads && chown -R node:node /app
 
 USER node
 
