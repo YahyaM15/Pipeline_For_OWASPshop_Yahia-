@@ -4,10 +4,10 @@ WORKDIR /app
 
 COPY app/package*.json ./
 
-RUN npm install 
+RUN npm install --legacy-peer-deps
 #dépendances de dev, outils de compilation, tests
 
-COPY . .
+COPY app/ .
 
 RUN npm run build 
 #on compile le code en JS
@@ -15,7 +15,7 @@ RUN npm run build
 FROM node:20-alpine AS runner
 WORKDIR /app
  
-COPY --chown=node:node package*.json ./
+COPY --chown=node:node app/package*.json ./
 #parceque le package.json appartient au root 
 
 # Remplacer la ligne 21 par ceci :
